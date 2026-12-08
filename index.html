@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vestigium Liberum — RPGs feitos à mão</title>
+<meta name="description" content="Vestigium Liberum: jogos de RPG artesanais criados por Avana, com o familiar Aric. Conheça os jogos e entre em contato.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--fundo:#0d1417;--painel:#21383f;--painel2:#2b4a52;--texto:#fff1d6;--suave:#b9c7bd;--laranja:#e8742a;--verde:#9bb23a;--verm:#c8283c;--ouro:#f2c14e;--azul:#7fd6e8;--px:4px;--ps:'Press Start 2P','Courier New',monospace}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--fundo);color:var(--texto);font:24px/1.25 'VT323','Courier New',monospace;overflow-x:hidden}
+body.trava{overflow:hidden;height:100svh}
+h1,h2,h3{font-family:var(--ps);font-weight:400;line-height:1.5}
+a{color:inherit}
+canvas,img{image-rendering:pixelated}
+:focus-visible{outline:var(--px) dashed var(--ouro);outline-offset:4px}
+@media (pointer:fine){body,a,button{cursor:none}}
+#po{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999}
+.pix{background:var(--painel);box-shadow:0 calc(var(--px)*-1) 0 0 var(--c,#000),0 var(--px) 0 0 var(--c,#000),calc(var(--px)*-1) 0 0 0 var(--c,#000),var(--px) 0 0 0 var(--c,#000),0 calc(var(--px)*2) 0 0 rgba(0,0,0,.4)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+.btn{font:400 12px var(--ps);color:#1b1209;background:var(--ouro);border:var(--px) solid #000;padding:14px 18px;text-decoration:none;display:inline-block;box-shadow:0 var(--px) 0 #8a6a1b;cursor:pointer}
+.btn:hover{filter:brightness(1.15)}
+.btn:active{transform:translateY(var(--px));box-shadow:none}
+
+/* ---- intro: chão da masmorra ---- */
+#intro{position:fixed;inset:0;z-index:100;background:transparent}
+#tiles{position:absolute;inset:0;display:grid;overflow:hidden}
+.t{box-shadow:inset 4px 4px 0 rgba(255,255,255,.07),inset -4px -4px 0 rgba(0,0,0,.4);outline:3px solid #0a0e10;outline-offset:-3px}
+.centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:20px;background:radial-gradient(ellipse at center,rgba(255,255,255,.06),rgba(0,0,0,.55))}
+.logo{width:min(88vw,720px);height:auto;filter:drop-shadow(0 6px 0 rgba(0,0,0,.5));animation:flutua 2s steps(2) infinite}
+#start{font-size:18px;padding:18px 34px;animation:pisca 1.2s steps(2) infinite}
+.abre .centro{animation:some .5s steps(4) forwards}
+.abre .t{animation:cai 1.1s steps(7) var(--d) forwards}
+@keyframes cai{30%{transform:translateY(8px) rotate(calc(var(--rot)/3))}to{transform:translateY(115vh) rotate(var(--rot));opacity:0}}
+@keyframes some{to{opacity:0;transform:scale(1.2)}}
+@keyframes pisca{50%{opacity:.35}}
+@keyframes flutua{50%{transform:translateY(-6px)}}
+
+/* ---- HUD ---- */
+#hud{position:fixed;inset:0 0 auto;z-index:50;background:#0b1316ee;border-bottom:var(--px) solid #000;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:10px 16px;transform:translateY(-130%);transition:transform .6s steps(6)}
+.jogando #hud{transform:none}
+#hud .marca{display:flex;align-items:center;gap:12px;font:400 12px var(--ps)}
+#vidas{display:flex;gap:4px}
+#hud nav{display:flex;gap:8px;flex-wrap:wrap}
+#hud nav a{font:400 10px var(--ps);background:var(--painel2);border:3px solid #000;padding:9px 11px;text-decoration:none;box-shadow:0 3px 0 #000}
+#hud nav a:hover{background:var(--ouro);color:#1b1209}
+
+/* ---- floresta + história ---- */
+.hero{position:relative;min-height:100svh;display:grid;place-items:end center;padding:110px 16px 12vh;overflow:hidden}
+.fund{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+#aves{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.ave{position:absolute;left:0;width:36px;height:24px;rotate:90deg;filter:drop-shadow(22px -14px 0 rgba(0,0,0,.22));animation:voa linear infinite}
+.folha{position:absolute;top:-12px;width:8px;height:6px;animation:folha linear infinite}
+@keyframes folha{to{transform:translate(-25vw,112vh) rotate(540deg)}}
+@keyframes voa{from{transform:translateX(-12vw)}to{transform:translateX(112vw)}}
+.dialogo{--c:var(--ouro);position:relative;z-index:2;width:min(94vw,780px);padding:26px 24px 20px;margin-top:20px}
+.quem{position:absolute;top:-24px;left:18px;background:var(--laranja);color:#2a1308;font:400 11px var(--ps);padding:9px 12px;border:var(--px) solid #000}
+.dialogo p{font-size:25px;cursor:pointer}
+.dialogo p::after{content:"▮";margin-left:4px;color:var(--ouro);animation:pisca 1s steps(2) infinite}
+.role{position:absolute;bottom:3vh;left:50%;transform:translateX(-50%);font:400 11px var(--ps);z-index:2;animation:pisca 1.2s steps(2) infinite;text-shadow:3px 3px 0 #000}
+
+/* ---- cenas com corte de espada ---- */
+.sec{position:relative}
+.cena{position:relative;min-height:100svh;padding:120px 0 90px;overflow:hidden;clip-path:polygon(0 12vh,100% 8vh,100% 8.2vh,0 12.2vh)}
+.sec.on .cena{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transition:clip-path .9s steps(9) .14s}
+.corte{position:absolute;z-index:20;left:-5%;width:110%;top:calc(10vh - 3px);height:6px;background:#fff;transform:rotate(-2.3deg) scaleX(0);opacity:0;pointer-events:none;box-shadow:0 0 14px 6px #fff,0 0 50px 22px var(--azul)}
+.sec.on .corte{animation:corta 1.25s steps(12) forwards}
+@keyframes corta{0%{opacity:1;transform:rotate(-2.3deg) scaleX(0)}10%{transform:rotate(-2.3deg) scaleX(1)}35%{box-shadow:0 0 30px 20px #fff,0 0 160px 90px var(--azul)}100%{opacity:0;transform:rotate(-2.3deg) scaleX(1);box-shadow:0 0 0 0 #fff}}
+.estrelas{background:radial-gradient(#fff 1px,transparent 1.6px) 0 0/70px 70px,radial-gradient(var(--azul) 1px,transparent 1.6px) 25px 40px/110px 110px,linear-gradient(#1b1840,#33256b)}
+.cave{background:repeating-linear-gradient(0deg,rgba(0,0,0,.32) 0 4px,transparent 4px 48px),repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 4px,transparent 4px 192px),repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 4px,transparent 4px 96px) 0 24px/100% 96px,#8a5a30}
+.cena>.wrap{position:relative;z-index:2}
+.cena h2{font-size:clamp(18px,3.4vw,28px);margin-bottom:16px;text-shadow:4px 4px 0 var(--verm)}
+.lead{font-size:27px;max-width:62ch;margin-bottom:36px;color:#e9ecd9}
+.fichas{display:grid;gap:40px}
+.ficha{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;padding:26px;--c:var(--laranja)}
+.ficha.b{--c:var(--verde)}
+.ficha img,.ficha canvas{width:140px;background:var(--painel2);display:block}
+.ficha img{height:140px}
+.ficha canvas{height:auto;aspect-ratio:22/14;animation:flutua 1.3s steps(2) infinite}
+.ficha h3{font-size:13px;color:var(--ouro);margin-bottom:12px}
+.ficha p{margin-bottom:12px}
+.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px}
+.ficha dt{color:var(--ouro)}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:38px 32px}
+.jogo{padding:22px;display:flex;flex-direction:column;gap:12px}
+.jogo:nth-child(1){--c:var(--laranja)}.jogo:nth-child(2){--c:var(--verde)}.jogo:nth-child(3){--c:var(--verm)}
+.jogo h3{font-size:12px}
+.jogo p{flex:1;color:var(--suave)}
+.estado{display:flex;align-items:center;gap:8px}
+.vazio{background:transparent;border:var(--px) dashed #8a6a4a;box-shadow:none;align-items:center;justify-content:center;text-align:center;color:var(--suave);min-height:180px}
+.floresta{background:#1a3a2a}
+.painel{--c:var(--verde);padding:30px 26px;text-align:center}
+.painel .lead{margin-inline:auto}
+.contatos{display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
+.contatos .btn{background:var(--verde);box-shadow:0 var(--px) 0 #536319}
+.contatos .btn:nth-child(2){background:var(--laranja);box-shadow:0 var(--px) 0 #8e3f0f}
+.contatos .btn:nth-child(3){background:var(--ouro)}
+.magia{margin:70px auto 0;max-width:760px;text-align:center;font:400 13px/2.1 var(--ps);color:#d6f6ff}
+.magia span{display:inline-block;opacity:0;white-space:pre}
+.on .magia span{animation:runa .7s steps(6) forwards,brilha 2.4s steps(4) infinite;animation-delay:calc(var(--i)*45ms + .9s),calc(var(--i)*45ms + 1.6s)}
+@keyframes runa{0%{opacity:0;transform:translateY(14px) scale(2.2);filter:blur(3px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes brilha{0%,100%{text-shadow:0 0 6px var(--azul),2px 2px 0 #000;color:#d6f6ff}50%{text-shadow:0 0 12px var(--ouro),2px 2px 0 #000;color:#ffe9a8}}
+
+@media (max-width:700px){
+  body{font-size:22px}
+  #hud{padding:8px 10px}#hud .marca{font-size:9px}#hud nav a{font-size:9px;padding:8px}
+  .hero{padding-top:100px}
+  .ficha{grid-template-columns:1fr;justify-items:start}
+  .magia{font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto}.magia span{opacity:1}}
+</style>
+</head>
+<body class="trava">
+<canvas id="po" aria-hidden="true"></canvas>
+
+<div id="intro">
+  <div id="tiles" aria-hidden="true"></div>
+  <div class="centro">
+    <img class="logo" src="logo.png" alt="Vestigium Liberum">
+    <button id="start" class="btn" type="button">START</button>
+  </div>
+</div>
+
+<header id="hud">
+  <div class="marca">VESTIGIUM LIBERUM <span id="vidas" role="img" aria-label="3 vidas"></span></div>
+  <nav aria-label="Menu">
+    <a href="#sobre">Sobre</a><a href="#jogos">Jogos</a><a href="#contato">Contato</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="inicio">
+    <canvas class="fund" id="f1" aria-hidden="true"></canvas>
+    <div id="aves" aria-hidden="true"></div>
+    <div class="dialogo pix" aria-live="polite">
+      <div class="quem">Lenda de Rynoka</div>
+      <p id="hist" title="Clique para pular a animação"></p>
+    </div>
+    <div class="role">ROLE ▼</div>
+  </section>
+
+  <section class="sec" id="sobre">
+    <div class="corte"></div>
+    <div class="cena estrelas">
+      <div class="wrap">
+        <h2>Sobre</h2>
+        <p class="lead">Cada aventura nasce de uma vontade de fazer ou conquistar algo, no mundo real não é muito diferente. Com o conhecimento de programação, um lápis e papel conseguimos alcançar diferentes mundos e histórias.</p>
+        <div class="fichas">
+          <div class="ficha pix">
+            <img src="avatar.png" alt="Avana em pixel art, com chapéu verde e cachecol vermelho">
+            <div>
+              <h3>Prazer, eu sou Avana!</h3>
+              <p>Uma idealista criativa que entende do mundo da magia, usa armas encantadas e luta com espada e magia ao mesmo tempo. Acompanhada do seu familiar broto-lontra.</p>
+              <dl><dt>Classe</dt><dd>Espadachim arcana</dd><dt>Truque</dt><dd>Golpe de espada com magia</dd><dt>Parceiro</dt><dd>Aric</dd></dl>
+            </div>
+          </div>
+          <div class="ficha b pix">
+            <canvas id="aric" width="22" height="14" role="img" aria-label="Aric, uma lontra gordinha com chapéu verde, cachecol vermelho e cauda em forma de folha"></canvas>
+            <div>
+              <h3>Aric, o broto-lontra</h3>
+              <p>Um Broto de Árvore do Vento que aprendeu a andar. Tem forma de uma lontra gordinha, com o chapéu verde de Avana, um cachecol e a folha como cauda. Segue Avana para todo lado.</p>
+              <dl><dt>Classe</dt><dd>Familiar explorador</dd><dt>Poder</dt><dd>Rajadas e correntes de vento</dd><dt>Adora</dt><dd>Sementes de arborbora</dd><dt>Odeia</dt><dd>Biscoitos e comida artificial</dd></dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="jogos">
+    <div class="corte"></div>
+    <div class="cena cave">
+      <div class="wrap">
+        <h2>Grimório de jogos</h2>
+        <p class="lead">Os projetos em andamento. Novos jogos entram aqui assim que saem do forno.</p>
+        <!-- TROQUE os títulos, textos e status pelos seus jogos reais. Copie um <article class="jogo pix"> para adicionar outro. -->
+        <div class="grade">
+          <article class="jogo pix"><h3>Taverna do Último Dado</h3><p>Um RPG de uma noite só, jogado com cartas e um único dado.</p><div class="estado"><canvas class="est" width="7" height="7" aria-hidden="true"></canvas> Em forja</div></article>
+          <article class="jogo pix"><h3>Reino de Papel</h3><p>Aventura de exploração com mapa dobrável e fichas recortadas à mão.</p><div class="estado"><canvas class="est" width="7" height="7" aria-hidden="true"></canvas> Em testes</div></article>
+          <article class="jogo pix"><h3>Caverna dos Mil Ecos</h3><p>Um jogo cooperativo de descer masmorras sem sair da mesa da cozinha.</p><div class="estado"><canvas class="est" width="7" height="7" aria-hidden="true"></canvas> Em breve</div></article>
+          <article class="jogo vazio"><p>Espaço reservado para o próximo jogo.</p></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="contato">
+    <div class="corte"></div>
+    <div class="cena floresta">
+      <canvas class="fund" id="f2" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <div class="painel pix">
+          <h2>Quer jogar junto?</h2>
+          <p class="lead">Mande uma mensagem para testar um jogo, fazer uma encomenda ou só trocar ideia sobre RPG.</p>
+          <!-- TROQUE os links abaixo pelos seus de verdade -->
+          <div class="contatos">
+            <a class="btn" href="mailto:seuemail@exemplo.com">E-mail</a>
+            <a class="btn" href="https://steamcommunity.com/id/SEU-PERFIL" target="_blank" rel="noopener">Steam: AvaNa</a>
+            <a class="btn" href="https://instagram.com/SEU-USUARIO" target="_blank" rel="noopener">Instagram</a>
+          </div>
+        </div>
+        <footer class="magia" id="magia"></footer>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fino=matchMedia('(pointer:fine)').matches;
+
+/* ---------- sprites ---------- */
+const PAL={o:'#3a1f14',b:'#a8683a',B:'#7a4524',c:'#e0b074',n:'#24140e',e:'#ffb02e',g:'#9bb23a',G:'#5f7424',r:'#c8283c',l:'#b6d84a',k:'#4f8f2a',y:'#f2c14e',h:'#ff4d63'};
+const ARIC=[
+"......................",
+".oo.........ooooo.....",
+"olko.......oggggggo...",
+"ollko.....oGGGGGGGGo..",
+"ollkko...oggggggggggo.",
+".ollko...oobbbbbbbboo.",
+".ollko...obbebbbbebbo.",
+"..olko...obbcccnnccbo.",
+"...oko...orrrrrrrrrro.",
+"..obbbbbbbbbbbbbbbbbo.",
+"..obbbbbbbbccccbbbbbo.",
+"...obbbbbbbbccccbbbo..",
+"...oBBo.......oBBo....",
+"...oooo.......oooo...."];
+const CORACAO=[".hh.hh.","hhhhhhh","hhhhhhh",".hhhhh.","..hhh..","...h..."];
+const ESTRELA=["...y...","...y...","yyyyyyy",".yyyyy.","..yyy..",".yy.yy.",".y...y."];
+function pinta(cv,rows,pal=PAL){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);rows.forEach((l,y)=>[...l].forEach((ch,x)=>{if(pal[ch]){c.fillStyle=pal[ch];c.fillRect(x,y,1,1)}}))}
+pinta($('#aric'),ARIC);
+$$('.est').forEach(cv=>{cv.style.cssText='width:21px;height:21px';pinta(cv,ESTRELA)});
+for(let i=0;i<3;i++){const cv=document.createElement('canvas');cv.width=7;cv.height=6;cv.style.cssText='width:21px;height:18px';pinta(cv,CORACAO);$('#vidas').append(cv)}
+
+/* ---------- chão da masmorra ---------- */
+const cols=innerWidth<600?5:10,tam=innerWidth/cols,lin=Math.ceil(innerHeight/tam);
+const tiles=$('#tiles');
+tiles.style.gridTemplate=`repeat(${lin},1fr)/repeat(${cols},1fr)`;
+for(let i=0;i<cols*lin;i++){const t=document.createElement('div');t.className='t';const L=17+Math.random()*10;t.style.background=`hsl(${195+Math.random()*20|0} 9% ${L}%)`;t.style.setProperty('--d',(Math.random()*.9).toFixed(2)+'s');t.style.setProperty('--rot',(Math.random()*90-45|0)+'deg');tiles.append(t)}
+
+/* ---------- vila vista de cima ---------- */
+function rng(s){return()=>(s=(s*1664525+1013904223)>>>0)/4294967296}
+function floresta(cv,seed){
+  const W=cv.width=Math.ceil(innerWidth/4),H=cv.height=Math.ceil(innerHeight/4),c=cv.getContext('2d'),r=rng(seed);
+  const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x|0,y|0,Math.max(1,w|0),Math.max(1,h|0))};
+  const D=(cx,cy,q,col)=>{for(let dy=-q;dy<=q;dy++){const h=Math.sqrt(q*q-dy*dy)|0;R(cx-h,cy+dy,h*2+1,1,col)}};
+  R(0,0,W,H,'#a6b83c');
+  for(let i=0;i<W*H/12;i++)R(r()*W,r()*H,2+r()*3,1,r()<.5?'#b9c94c':'#93a931');
+  const pw=Math.max(9,W*.06|0),vx=W*.18|0,hy=H*.3|0;
+  const caminho=(x,y,w,h)=>{R(x-1,y-1,w+2,h+2,'#c4b765');R(x,y,w,h,'#e8dc8e')};
+  caminho(vx,0,pw,H);caminho(0,hy,W,pw);
+  for(let i=0;i<W*H/40;i++){const x=r()*W,y=r()*H;if(Math.abs(x-vx-pw/2)<pw/2||Math.abs(y-hy-pw/2)<pw/2)R(x,y,2,1,'#d3c677')}
+  /* praça de pedra com fonte */
+  const PL=[W*.52|0,H*.44|0,W*.34|0,H*.26|0];
+  R(PL[0]-1,PL[1]-1,PL[2]+2,PL[3]+2,'#3d4a45');R(PL[0],PL[1],PL[2],PL[3],'#7d8b84');
+  for(let y=PL[1];y<PL[1]+PL[3];y+=6)for(let x=PL[0]+((y/6|0)%2)*3;x<PL[0]+PL[2];x+=6)R(x,y,Math.min(5,PL[0]+PL[2]-x),Math.min(5,PL[1]+PL[3]-y),((x+y)/6|0)%2?'#88968e':'#76847d');
+  const cx=PL[0]+PL[2]/2|0,cy=PL[1]+PL[3]/2|0,rr=Math.min(PL[3]/2-3,14)|0;
+  D(cx,cy,rr,'#5b6963');D(cx,cy,rr-2,'#8a988f');D(cx,cy,rr-5,'#a6b83c');D(cx,cy,3,'#4fb3c8');D(cx,cy,1,'#bff0ff');
+  /* casas de telhado de madeira */
+  const casa=(x,y,w,h)=>{R(x+3,y+3,w,h,'rgba(0,0,0,.2)');R(x,y,w,h,'#5e2f14');const rh=h*.68|0;R(x+1,y+1,w-2,rh,'#b0602e');for(let k=3;k<w-2;k+=4)R(x+k,y+1,1,rh,'#8f4a22');R(x+1,y+1,w-2,2,'#d88a45');R(x+2,y+rh+1,w-4,h-rh-3,'#d8cdb0');R(x+w/2-2,y+h-6,4,5,'#6b3a1a')};
+  const CASAS=[[vx+pw+6,hy-24,28,20],[W*.6|0,hy-22,34,18],[Math.max(2,vx-34),hy+pw+8,26,18]];
+  CASAS.forEach(h=>casa(...h));
+  const livre=(x,y,m)=>!(Math.abs(x-vx-pw/2)<pw/2+m||Math.abs(y-hy-pw/2)<pw/2+m||CASAS.some(([a,b,w,h])=>x>a-m&&x<a+w+m&&y>b-m&&y<b+h+m)||(x>PL[0]-m&&x<PL[0]+PL[2]+m&&y>PL[1]-m&&y<PL[1]+PL[3]+m));
+  for(let i=0;i<5;i++){const x=r()*W,y=r()*H;if(livre(x,y,8)){R(x,y,9,6,'#efb42e');R(x,y,9,1,'#ffd35a');R(x,y+5,9,1,'#c98a1e')}}
+  /* árvores de outono */
+  const PA=[['#b9461a','#e8742a','#f5a233'],['#2f6b34','#4a9040','#78b84a'],['#c98a1e','#f0b030','#ffd35a'],['#b9461a','#e8742a','#f5a233']];
+  const T=[],n=W*H/230|0;
+  for(let i=0;i<n*3&&T.length<n;i++){const q=6+r()*4|0,x=r()*W,y=r()*H;if(livre(x,y,q))T.push([x|0,y|0,q,PA[r()*4|0]])}
+  T.sort((a,b)=>a[1]-b[1]).forEach(([x,y,q,p])=>{D(x+3,y+4,q,'rgba(0,0,0,.2)');D(x,y,q,p[0]);D(x-1,y-1,q-2,p[1]);D(x-2,y-3,q-5,p[2]);for(let k=0;k<5;k++)R(x-q+2+r()*q*1.6,y-q+2+r()*q*1.6,2,1,p[0])});
+}
+function desenhaFlorestas(){floresta($('#f1'),11);floresta($('#f2'),23)}
+desenhaFlorestas();let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(desenhaFlorestas,200)});
+
+/* ---------- pássaros (vistos de cima) e folhas ---------- */
+const AVE=[["o.......o","oo..o..oo",".ooooooo.","..ooooo..","...ooo...","....o...."],["...o.o...","..ooooo..",".ooooooo.","..ooooo..","...ooo...","....o...."]];
+const aves=[];
+for(let i=0;i<6;i++){const cv=document.createElement('canvas');cv.width=9;cv.height=6;cv.className='ave';cv.style.top=(10+Math.random()*70)+'%';cv.style.animationDuration=(14+Math.random()*14)+'s';cv.style.animationDelay=-(Math.random()*20)+'s';$('#aves').append(cv);aves.push(cv)}
+let fr=0;function bate(){aves.forEach(cv=>pinta(cv,AVE[fr],{o:'#3b2a22'}));fr^=1}
+bate();if(!reduz)setInterval(bate,260);
+for(let i=0;i<14;i++){const f=document.createElement('i');f.className='folha';f.style.left=(Math.random()*125)+'%';f.style.background=['#e8742a','#f0b030','#b9461a'][i%3];f.style.animationDuration=(8+Math.random()*8)+'s';f.style.animationDelay=-(Math.random()*12)+'s';$('#aves').append(f)}
+
+/* ---------- história ---------- */
+const HIST="Há muito tempo existia uma garota que desejava explorar outros mundos além de seu vilarejo Rynoka, onde era o ponto de encontro de muitos viajantes em busca de relíquias. Acompanhada de seu familiar, o broto Aric, ela entrou em um dos portais da vila, apesar de ser perigoso, e encontrou um pó estranho, capaz de levar para outros lugares distantes e muito além do mundo em que vivia. Desse pó ela criou uma espada capaz de cortar dimensões e levar para mundos muito diferentes.";
+let tm,a,b,i0=0;
+function digita(el,t){clearInterval(tm);i0=0;a=document.createElement('span');b=document.createElement('span');b.style.opacity=0;b.textContent=t;el.replaceChildren(a,b);
+  if(reduz){a.textContent=t;b.textContent='';return}
+  tm=setInterval(()=>{i0++;a.textContent=t.slice(0,i0);b.textContent=t.slice(i0);if(i0>=t.length)clearInterval(tm)},24)}
+$('#hist').addEventListener('click',()=>{clearInterval(tm);a.textContent=HIST;b.textContent=''});
+
+/* ---------- START ---------- */
+$('#start').addEventListener('click',()=>{
+  const fim=()=>{$('#intro').remove();document.body.classList.remove('trava')};
+  document.body.classList.add('jogando');
+  if(reduz){fim();digita($('#hist'),HIST);return}
+  $('#intro').classList.add('abre');
+  setTimeout(()=>digita($('#hist'),HIST),900);
+  setTimeout(fim,2200);
+});
+
+/* ---------- cortes de espada ao rolar ---------- */
+const frase="Vestigium Liberum. Feito à mão, pixel por pixel. Criado para expandir a criatividade no mundo dos jogos virtuais e de tabuleiro.";
+const rod=$('#magia');rod.setAttribute('aria-label',frase);
+[...frase].forEach((ch,i)=>{const s=document.createElement('span');s.textContent=ch;s.style.setProperty('--i',i);s.setAttribute('aria-hidden','true');rod.append(s)});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -35% 0px'});
+$$('.sec').forEach(s=>io.observe(s));
+
+/* ---------- cursor de luz com poeira ---------- */
+if(fino&&!reduz){
+  const cv=$('#po'),c=cv.getContext('2d'),COR=['#f2c14e','#7fd6e8','#fff1d6','#a8683a'];let P=[],mx=-99,my=-99;
+  const ajusta=()=>{cv.width=innerWidth;cv.height=innerHeight};ajusta();addEventListener('resize',ajusta);
+  addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;for(let i=0;i<2;i++)P.push({x:mx,y:my,vx:(Math.random()-.5)*1.6,vy:Math.random()*.8,l:1,c:COR[Math.random()*4|0],s:Math.random()<.3?6:3})});
+  (function lp(){
+    c.clearRect(0,0,cv.width,cv.height);
+    P=P.filter(p=>p.l>0);
+    P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.l-=.022;c.globalAlpha=Math.max(p.l,0);c.fillStyle=p.c;c.fillRect(Math.round(p.x/3)*3,Math.round(p.y/3)*3,p.s,p.s)});
+    c.globalAlpha=1;
+    const g=c.createRadialGradient(mx,my,0,mx,my,34);g.addColorStop(0,'rgba(255,244,190,.9)');g.addColorStop(.4,'rgba(242,193,78,.35)');g.addColorStop(1,'rgba(242,193,78,0)');
+    c.fillStyle=g;c.fillRect(mx-34,my-34,68,68);
+    c.fillStyle='#fff';c.fillRect(Math.round(mx/3)*3-3,Math.round(my/3)*3-3,6,6);
+    c.fillStyle='#ffe28a';c.fillRect(Math.round(mx/3)*3-9,Math.round(my/3)*3-1,18,2);c.fillRect(Math.round(mx/3)*3-1,Math.round(my/3)*3-9,2,18);
+    requestAnimationFrame(lp)
+  })();
+}
+</script>
+</body>
+</html>
